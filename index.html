@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IDAR Conference - Certificate Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: rgba(15, 15, 15, 0.96);
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #10b981;
+            --accent-tertiary: #3b82f6;
+            --border-color: rgba(255, 255, 255, 0.15);
+            --shadow-color: rgba(0, 0, 0, 0.8);
+            --glow-color: rgba(139, 92, 246, 0.3);
+            --success-color: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 60%),
+                linear-gradient(135deg, #0a0a0a 0%, #0c0c0c 50%, #0a0a0a 100%);
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.01) 2px,
+                    rgba(255, 255, 255, 0.01) 4px
+                );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Particles Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px; /* زيادة العرض */
+            position: relative;
+            z-index: 10;
+            padding: 15px;
+        }
+
+        /* Card Design - Wider */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(25px) saturate(200%);
+            -webkit-backdrop-filter: blur(25px) saturate(200%);
+            border-radius: 32px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 
+                0 30px 100px rgba(0, 0, 0, 0.9),
+                0 15px 50px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            position: relative;
+            animation: cardEntrance 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-origin: center;
+            width: 100%;
+        }
+
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96) rotateX(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(0);
+            }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--accent-tertiary),
+                transparent);
+            z-index: 5;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .card-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 32px;
+            box-shadow: 
+                inset 0 0 100px rgba(139, 92, 246, 0.12),
+                inset 0 0 60px rgba(16, 185, 129, 0.08),
+                inset 0 0 30px rgba(59, 130, 246, 0.05);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Celebration Effects */
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            opacity: 0;
+            border-radius: 3px;
+        }
+
+        .confetti:nth-child(1) { background: linear-gradient(45deg, #8b5cf6, #a78bfa); }
+        .confetti:nth-child(2) { background: linear-gradient(45deg, #10b981, #34d399); }
+        .confetti:nth-child(3) { background: linear-gradient(45deg, #3b82f6, #60a5fa); }
+        .confetti:nth-child(4) { background: linear-gradient(45deg, #f59e0b, #fbbf24); }
+        .confetti:nth-child(5) { background: linear-gradient(45deg, #ef4444, #f87171); }
+        .confetti:nth-child(6) { background: linear-gradient(45deg, #8b5cf6, #c4b5fd); }
+        .confetti:nth-child(7) { background: linear-gradient(45deg, #10b981, #6ee7b7); }
+        .confetti:nth-child(8) { background: linear-gradient(45deg, #3b82f6, #93c5fd); }
+
+        /* Header */
+        .header {
+            padding: 50px 45px 35px; /* زيادة المسافة الجانبية */
+            text-align: center;
+            position: relative;
+            background: linear-gradient(180deg, 
+                rgba(139, 92, 246, 0.08) 0%, 
+                transparent 100%);
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 28px;
+        }
+
+        .logo-outer {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 
+                0 20px 50px rgba(139, 92, 246, 0.5),
+                0 0 80px rgba(139, 92, 246, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+            animation: logoPulse 4s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-outer::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(15px);
+            opacity: 0.7;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 
+                    0 20px 50px rgba(139, 92, 246, 0.5),
+                    0 0 80px rgba(139, 92, 246, 0.35);
+            }
+            50% { 
+                transform: scale(1.08);
+                box-shadow: 
+                    0 25px 60px rgba(139, 92, 246, 0.6),
+                    0 0 100px rgba(139, 92, 246, 0.45);
+            }
+        }
+
+        .logo-outer i {
+            font-size: 36px;
+            color: white;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+        }
+
+        .header h1 {
+            font-size: 40px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 18px;
+            font-weight: 400;
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        /* Content - Wider */
+        .content {
+            padding: 0 45px 40px; /* زيادة المسافة الجانبية */
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .welcome-section::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            border-radius: 2px;
+        }
+
+        .greeting {
+            font-size: 20px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .user-name {
+            font-size: 46px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            line-height: 1;
+            letter-spacing: -0.5px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            padding: 0 5px;
+        }
+
+        .event-name {
+            color: var(--text-secondary);
+            font-size: 18px;
+            font-weight: 400;
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        /* Certificate Card */
+        .certificate-card {
+            background: linear-gradient(135deg, 
+                rgba(139, 92, 246, 0.12) 0%, 
+                rgba(16, 185, 129, 0.08) 50%,
+                rgba(59, 130, 246, 0.06) 100%);
+            border-radius: 22px;
+            padding: 35px;
+            text-align: center;
+            margin-bottom: 35px;
+            border: 1.5px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .certificate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            opacity: 0.9;
+        }
+
+        .certificate-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 
+                0 22px 60px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(139, 92, 246, 0.2);
+        }
+
+        .certificate-icon {
+            font-size: 52px;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .certificate-icon i {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .certificate-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .certificate-subtitle {
+            color: var(--accent-primary);
+            font-size: 18px;
+            font-weight: 500;
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        /* Buttons */
+        .buttons-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 22px 32px;
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.3px;
+            text-decoration: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            transition: 0.8s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            color: white;
+            box-shadow: 
+                0 12px 40px rgba(139, 92, 246, 0.5),
+                0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 22px 50px rgba(139, 92, 246, 0.6),
+                0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Login Section - Wider */
+        .login-section {
+            padding: 0 45px 40px; /* زيادة المسافة الجانبية */
+        }
+
+        .form-group {
+            margin-bottom: 32px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 22px 22px 22px 58px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px;
+            font-size: 18px;
+            color: var(--text-primary);
+            transition: all 0.4s ease;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                0 0 0 6px rgba(139, 92, 246, 0.2),
+                0 12px 40px rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-primary);
+            font-size: 22px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 12px 40px rgba(139, 92, 246, 0.5),
+                0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 22px 50px rgba(139, 92, 246, 0.6),
+                0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, 
+                rgba(239, 68, 68, 0.15) 0%, 
+                rgba(220, 38, 38, 0.1) 100%);
+            color: #f87171;
+            padding: 18px;
+            border-radius: 16px;
+            margin-top: 28px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+            border: 1.5px solid rgba(239, 68, 68, 0.3);
+            animation: errorShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            letter-spacing: 0.3px;
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        /* Footer - Redesigned for better mobile display */
+        .footer {
+            text-align: center;
+            margin-top: 35px;
+            padding-top: 28px;
+            border-top: 1.5px solid var(--border-color);
+        }
+
+        .footer-note {
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 400;
+            opacity: 0.8;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .developer-credit {
+            background: linear-gradient(135deg, 
+                rgba(139, 92, 246, 0.1) 0%, 
+                rgba(16, 185, 129, 0.08) 100%);
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 600;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            line-height: 1.5;
+            display: inline-block;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Developer name layout - Styled properly */
+        .dev-name-wrapper {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-direction: row;
+        }
+
+        @media (max-width: 480px) {
+            .dev-name-wrapper {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+
+        .dev-title {
+            color: var(--text-secondary);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .dev-name {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Celebration Animation */
+        @keyframes confettiFall {
+            0% {
+                opacity: 0;
+                transform: translateY(-150px) rotate(0deg) scale(0.8);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(-120px) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg) scale(1.2);
+            }
+        }
+
+        /* Success Message */
+        .success-message {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.15) 0%, 
+                rgba(5, 150, 105, 0.1) 100%);
+            color: #34d399;
+            padding: 18px;
+            border-radius: 16px;
+            margin-top: 28px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+            border: 1.5px solid rgba(16, 185, 129, 0.3);
+            animation: fadeIn 0.5s ease;
+            letter-spacing: 0.3px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design - Mobile Optimized */
+        @media (max-width: 580px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+                min-height: 100vh;
+                height: auto;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 10px;
+            }
+            
+            .card {
+                border-radius: 28px;
+            }
+            
+            .header {
+                padding: 45px 30px 30px;
+            }
+            
+            .header h1 {
+                font-size: 36px;
+            }
+            
+            .header p {
+                font-size: 17px;
+            }
+            
+            .logo-outer {
+                width: 84px;
+                height: 84px;
+            }
+            
+            .logo-outer i {
+                font-size: 34px;
+            }
+            
+            .content, .login-section {
+                padding: 0 30px 30px;
+            }
+            
+            .user-name {
+                font-size: 42px;
+                line-height: 1;
+                word-break: break-word;
+                hyphens: auto;
+                padding: 0 10px;
+                margin-bottom: 8px;
+            }
+            
+            .greeting {
+                font-size: 19px;
+            }
+            
+            .event-name {
+                font-size: 17px;
+            }
+            
+            .certificate-card {
+                padding: 30px 25px;
+                margin-bottom: 32px;
+            }
+            
+            .certificate-title {
+                font-size: 24px;
+            }
+            
+            .certificate-subtitle {
+                font-size: 17px;
+            }
+            
+            .btn, .submit-btn {
+                padding: 20px 28px;
+                font-size: 17px;
+                border-radius: 16px;
+            }
+            
+            .form-input {
+                padding: 20px 20px 20px 52px;
+                font-size: 17px;
+            }
+            
+            .form-label {
+                font-size: 17px;
+            }
+            
+            .developer-credit {
+                font-size: 15px;
+                padding: 16px 20px;
+            }
+            
+            /* Developer name on mobile - vertical layout */
+            .dev-name-wrapper {
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .dev-title, .dev-name {
+                display: block;
+                width: 100%;
+                text-align: center;
+            }
+            
+            .dev-title {
+                margin-bottom: 4px;
+                font-size: 14px;
+            }
+            
+            .dev-name {
+                font-size: 16px;
+                word-wrap: break-word;
+                white-space: normal;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .header {
+                padding: 40px 25px 25px;
+            }
+            
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .content, .login-section {
+                padding: 0 25px 25px;
+            }
+            
+            .user-name {
+                font-size: 38px;
+            }
+            
+            .logo-outer {
+                width: 78px;
+                height: 78px;
+            }
+            
+            .logo-outer i {
+                font-size: 32px;
+            }
+            
+            .certificate-title {
+                font-size: 22px;
+            }
+            
+            .certificate-icon {
+                font-size: 48px;
+                margin-bottom: 18px;
+            }
+            
+            .btn, .submit-btn {
+                padding: 18px 24px;
+                font-size: 16px;
+            }
+            
+            .form-label {
+                font-size: 16px;
+            }
+            
+            .developer-credit {
+                padding: 14px 18px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .user-name {
+                font-size: 34px;
+            }
+            
+            .header h1 {
+                font-size: 30px;
+            }
+            
+            .dev-name {
+                font-size: 15px;
+            }
+        }
+
+        /* iOS Specific Fixes */
+        @supports (-webkit-touch-callout: none) {
+            .card {
+                backdrop-filter: none;
+                background: rgba(15, 15, 15, 0.98);
+            }
+            
+            body {
+                background-attachment: fixed;
+            }
+        }
+
+        /* Loading Animation */
+        .loading-dots {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: loadingDot 1.4s ease-in-out infinite;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes loadingDot {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Focus styles for accessibility */
+        .btn:focus-visible,
+        .submit-btn:focus-visible,
+        .form-input:focus-visible {
+            outline: 3px solid var(--accent-primary);
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Celebration Overlay -->
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <div class="card-glow"></div>
+            <div id="mainCard">
+                <!-- المحتوى بيتغير هنا -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المشاركين
+        const participants = {
+            'mo@gmail.com': {
+                name: 'Mohamed',
+                certificateLink: 'https://drive.google.com/file/d/18Fr3HXGkAWV9EvTU9UKNnkNjoudOg6Ye/view?usp=drive_link'
+            },
+            'salma@gmail.com': {
+                name: 'Salma',
+                certificateLink: 'https://drive.google.com/file/d/18Fr3HXGkAWV9EvTU9UKNnkNjoudOg6Ye/view?usp=drive_link'
+            },
+            'ahmed@example.com': {
+                name: 'Ahmed',
+                certificateLink: 'https://drive.google.com/file/d/18Fr3HXGkAWV9EvTU9UKNnkNjoudOg6Ye/view?usp=drive_link'
+            },
+            'test@example.com': {
+                name: 'Test User',
+                certificateLink: 'https://drive.google.com/file/d/18Fr3HXGkAWV9EvTU9UKNnkNjoudOg6Ye/view?usp=drive_link'
+            },
+            'ezzat@example.com': {
+                name: 'Engineer Mohamed Ahmed Ezzat',
+                certificateLink: 'https://drive.google.com/file/d/18Fr3HXGkAWV9EvTU9UKNnkNjoudOg6Ye/view?usp=drive_link'
+            }
+        };
+
+        let currentUser = null;
+        let celebrationActive = false;
+
+        // عند فتح الموقع
+        document.addEventListener('DOMContentLoaded', function() {
+            // إنشاء جزيئات الخلفية
+            createParticles();
+            
+            // Check for saved user
+            const savedUser = localStorage.getItem('idarUser');
+            if (savedUser && participants[savedUser]) {
+                currentUser = savedUser;
+                setTimeout(() => showCertificate(), 500);
+            } else {
+                showLogin();
+            }
+
+            // Prevent zoom on mobile
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        });
+
+        // إنشاء جزيئات الخلفية
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 25;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 4 + 1;
+                const colorType = Math.floor(Math.random() * 3);
+                let color = '';
+                
+                if (colorType === 0) color = 'rgba(139, 92, 246, 0.3)';
+                else if (colorType === 1) color = 'rgba(16, 185, 129, 0.3)';
+                else color = 'rgba(59, 130, 246, 0.3)';
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.background = color;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                
+                particle.style.animation = `
+                    float ${duration}s ease-in-out ${delay}s infinite alternate
+                `;
+                
+                particlesContainer.appendChild(particle);
+            }
+            
+            // إضافة CSS للحركة
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes float {
+                    0% {
+                        transform: translateY(0) translateX(0);
+                        opacity: 0;
+                    }
+                    10% {
+                        opacity: 0.5;
+                    }
+                    90% {
+                        opacity: 0.5;
+                    }
+                    100% {
+                        transform: translateY(-20px) translateX(10px);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // عرض صفحة تسجيل الدخول
+        function showLogin() {
+            const card = document.getElementById('mainCard');
+            card.innerHTML = `
+                <div class="header">
+                    <div class="logo-container">
+                        <div class="logo-outer">
+                            <i class="fas fa-award"></i>
+                        </div>
+                    </div>
+                    <h1>IDAR CONFERENCE</h1>
+                    <p>Digital Certificate Portal</p>
+                </div>
+                
+                <div class="login-section">
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i> ENTER YOUR EMAIL
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    class="form-input" 
+                                    placeholder="registered@email.com"
+                                    required
+                                    autofocus
+                                    autocapitalize="none"
+                                    autocorrect="off"
+                                    spellcheck="false"
+                                    inputmode="email"
+                                >
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-unlock-alt"></i> ACCESS CERTIFICATE
+                        </button>
+                        
+                        <div class="error-message" id="errorMessage">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Email not registered. Please verify and try again.
+                        </div>
+                        
+                        <div class="success-message" id="successMessage">
+                            <i class="fas fa-check-circle"></i>
+                            Success! Redirecting to your certificate...
+                        </div>
+                    </form>
+                    
+                    <div class="footer">
+                        <div class="footer-note">
+                            <p>Enter the email used for conference registration</p>
+                        </div>
+                        <div class="developer-credit">
+                            <div class="dev-name-wrapper">
+                                <span class="dev-title">Developer:</span>
+                                <span class="dev-name">Eng/ Mohamed Ahmed Ezzat</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // إضافة حدث للفورم
+            const form = document.getElementById('loginForm');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value.trim().toLowerCase();
+                
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+                
+                if (participants[email]) {
+                    successMessage.style.display = 'block';
+                    currentUser = email;
+                    localStorage.setItem('idarUser', email);
+                    
+                    // تأثير صوتي متقدم
+                    playSuccessSound();
+                    
+                    // عرض رسوم الاحتفال
+                    triggerCelebration();
+                    
+                    // الانتقال لصفحة الشهادة بعد التأخير
+                    setTimeout(() => {
+                        showCertificate();
+                    }, 2000);
+                } else {
+                    // تأثير صوتي للخطأ
+                    playErrorSound();
+                    
+                    errorMessage.style.display = 'block';
+                    setTimeout(() => {
+                        errorMessage.style.display = 'none';
+                    }, 5000);
+                }
+            });
+
+            // Auto-focus on input
+            setTimeout(() => {
+                const emailInput = document.getElementById('email');
+                emailInput.focus();
+                emailInput.addEventListener('input', function() {
+                    errorMessage.style.display = 'none';
+                    successMessage.style.display = 'none';
+                });
+            }, 300);
+        }
+
+        // عرض صفحة الشهادة
+        function showCertificate() {
+            const userData = participants[currentUser];
+            
+            const card = document.getElementById('mainCard');
+            card.innerHTML = `
+                <div class="header">
+                    <div class="logo-container">
+                        <div class="logo-outer">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                    </div>
+                    <h1>CERTIFICATE READY</h1>
+                    <p>Your achievement awaits</p>
+                </div>
+                
+                <div class="content">
+                    <div class="welcome-section">
+                        <div class="greeting">WELCOME,</div>
+                        <div class="user-name">${userData.name.toUpperCase()}</div>
+                        <div class="event-name">IDAR Conference 2023</div>
+                    </div>
+                    
+                    <div class="certificate-card">
+                        <div class="certificate-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="certificate-title">CERTIFICATE OF PARTICIPATION</div>
+                        <div class="certificate-subtitle">Digital • Verifiable • Shareable</div>
+                    </div>
+                    
+                    <div class="buttons-section">
+                        <a href="${userData.certificateLink}" 
+                           target="_blank"
+                           class="btn btn-primary"
+                           onclick="trackCertificateOpen()">
+                            <i class="fas fa-external-link-alt"></i>
+                            OPEN CERTIFICATE
+                        </a>
+                        
+                        <button class="btn btn-secondary" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            SIGN OUT
+                        </button>
+                    </div>
+                    
+                    <div class="footer">
+                        <div class="footer-note">
+                            <p>Certificate opens in new tab • Download for your records</p>
+                        </div>
+                        <div class="developer-credit">
+                            <div class="dev-name-wrapper">
+                                <span class="dev-title">Developer:</span>
+                                <span class="dev-name">Eng/ Mohamed Ahmed Ezzat</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // إضافة تأثير دخول للبطاقة
+            card.style.animation = 'none';
+            setTimeout(() => {
+                card.style.animation = 'cardEntrance 0.8s cubic-bezier(0.23, 1, 0.32, 1)';
+            }, 10);
+            
+            // تأثير صوتي عند الدخول
+            setTimeout(() => {
+                playWelcomeSound();
+            }, 500);
+        }
+
+        // تفعيل رسوم الاحتفال
+        function triggerCelebration() {
+            if (celebrationActive) return;
+            
+            celebrationActive = true;
+            const overlay = document.getElementById('celebrationOverlay');
+            const confetti = overlay.querySelectorAll('.confetti');
+            
+            overlay.style.display = 'block';
+            
+            // تفعيل الرسوم المتحركة للشرائط
+            confetti.forEach((c, i) => {
+                const randomX = Math.random() * 100;
+                const randomDelay = Math.random() * 0.5;
+                const randomDuration = 1.5 + Math.random() * 1;
+                
+                c.style.left = `${randomX}%`;
+                c.style.animation = `confettiFall ${randomDuration}s ease-in ${randomDelay}s forwards`;
+                c.style.opacity = '0';
+                
+                setTimeout(() => {
+                    c.style.opacity = '1';
+                }, randomDelay * 1000);
+            });
+            
+            // إخفاء الرسوم بعد الانتهاء
+            setTimeout(() => {
+                confetti.forEach(c => {
+                    c.style.animation = '';
+                    c.style.opacity = '0';
+                });
+                overlay.style.display = 'none';
+                celebrationActive = false;
+            }, 2500);
+        }
+
+        // تأثير صوتي للنجاح (متقدم)
+        function playSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // نغمة انتصار جميلة
+                const notes = [
+                    { freq: 523.25, time: 0 },    // C5
+                    { freq: 659.25, time: 0.1 },  // E5
+                    { freq: 783.99, time: 0.2 },  // G5
+                    { freq: 1046.50, time: 0.3 }  // C6
+                ];
+                
+                notes.forEach(note => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = note.freq;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0, audioContext.currentTime + note.time);
+                    gainNode.gain.linearRampToValueAtTime(0.2, audioContext.currentTime + note.time + 0.05);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + note.time + 0.5);
+                    
+                    oscillator.start(audioContext.currentTime + note.time);
+                    oscillator.stop(audioContext.currentTime + note.time + 0.5);
+                });
+                
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        // تأثير صوتي للخطأ
+        function playErrorSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 220;
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+                
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        // تأثير صوتي للترحيب
+        function playWelcomeSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(523.25, audioContext.currentTime + 0.3);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+                
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        // تتبع فتح الشهادة
+        function trackCertificateOpen() {
+            console.log(`Certificate accessed by: ${currentUser} at ${new Date().toISOString()}`);
+            
+            playSuccessSound();
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            playErrorSound();
+            
+            currentUser = null;
+            localStorage.removeItem('idarUser');
+            showLogin();
+        }
+
+        // لإضافة مشاركين جدد
+        function addParticipant(email, name, certificateLink) {
+            participants[email.toLowerCase()] = {
+                name: name,
+                certificateLink: certificateLink
+            };
+            console.log(`Participant ${name} added successfully!`);
+        }
+    </script>
+</body>
+</html>
